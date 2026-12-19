@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hisab – Income &amp; Expense</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d4e89">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f3;--sf:#fff;--ink:#16262b;--mu:#5d6f75;--ln:#d5dfe2;--inc:#0f7b5f;--exp:#c23b3b;--ac:#1d4e89;--acx:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1d;--sf:#172529;--ink:#e6eff1;--mu:#93a7ad;--ln:#2a3d42;--inc:#4cc9a0;--exp:#ff8a80;--ac:#7fb2ee;--acx:#0f1a1d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1d;--sf:#172529;--ink:#e6eff1;--mu:#93a7ad;--ln:#2a3d42;--inc:#4cc9a0;--exp:#ff8a80;--ac:#7fb2ee;--acx:#0f1a1d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:17px;margin:0 0 10px}
+nav{display:flex;gap:6px;background:var(--sf);border:1px solid var(--ln);padding:4px;border-radius:12px;margin-bottom:14px}
+nav button{flex:1}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:transparent;padding:10px 12px;border-radius:9px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.on{background:var(--ac)!important;color:var(--acx)!important;font-weight:600}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1 1 140px}
+input,select{width:100%;padding:10px;border:1px solid var(--ln);border-radius:9px;background:var(--bg)}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
+.seg{display:flex;border:1px solid var(--ln);border-radius:10px;padding:3px;gap:3px;background:var(--bg)}
+.seg button{flex:1}
+.save{width:100%;margin-top:12px;background:var(--ac);color:var(--acx);font-weight:600}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sum div{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px}
+.sum small{display:block;color:var(--mu);font-size:12px}
+.sum b{font-size:17px}
+.inc{color:var(--inc)}.exp{color:var(--exp)}
+.tx{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.tx:first-of-type{border-top:0}
+.tx .m{flex:1;min-width:0}
+.tx .m small{display:block;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .del{padding:4px 9px;color:var(--mu);border:1px solid var(--ln)}
+.empty{color:var(--mu);padding:6px 0}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:right;border-top:1px solid var(--ln);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mu);font-weight:600;border-top:0}
+.bar{height:8px;border-radius:4px;background:var(--exp);opacity:.75;min-width:2px}
+.cb{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:14px}
+.cb span:first-child{width:90px;flex:none}
+.cb .t{flex:1;background:var(--bg);border-radius:4px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .h{font-size:12px;color:var(--mu);text-align:center;padding:2px 0}
+.cal .d{min-height:62px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:3px;font-size:10.5px;line-height:1.25;text-align:left;overflow:hidden;display:block}
+.cal .d b{display:block;font-size:12px;margin-bottom:1px}
+.cal .d.sel{border-color:var(--ac);border-width:2px}
+.cal .d.td b{color:var(--ac)}
+.cal .x{visibility:hidden;border:0;background:none}
+.mhead{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.mhead input{flex:1}
+@media (max-width:420px){.cal .d{font-size:9px;min-height:54px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Hisab</h1>
+<nav><button id="t1" class="on">Add entry</button><button id="t2">Reports</button></nav>
+
+<section id="p1">
+  <div class="sum"><div><small>Income</small><b class="inc" id="si"></b></div><div><small>Expense</small><b class="exp" id="se"></b></div><div><small>Balance</small><b id="sb"></b></div></div>
+  <div class="card">
+    <h2>New entry</h2>
+    <div class="seg"><button id="ty-e" class="on">Expense</button><button id="ty-i">Income</button></div>
+    <div class="row">
+      <div><label for="amt">Amount (₹)</label><input id="amt" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+      <div><label for="dt">Date</label><input id="dt" type="date"></div>
+    </div>
+    <label for="cat">Category</label>
+    <select id="cat"></select>
+    <div class="row" style="margin-top:8px">
+      <input id="ncat" placeholder="New category name" maxlength="24" aria-label="New category name">
+      <button id="addcat" style="flex:0 0 auto;border:1px solid var(--ln)">Add category</button>
+    </div>
+    <label for="note">Note (optional)</label>
+    <input id="note" maxlength="60" placeholder="e.g. Medicines, lunch">
+    <div id="msg" class="empty" role="status"></div>
+    <button class="save" id="save">Save entry</button>
+  </div>
+  <div class="card"><h2>Recent entries</h2><div id="recent"></div></div>
+</section>
+
+<section id="p2" hidden>
+  <div class="mhead">
+    <div class="seg" style="flex:0 0 auto"><button id="v-d" class="on">Day-wise</button><button id="v-m">Month-wise</button></div>
+    <input type="month" id="mon" aria-label="Month">
+  </div>
+  <div class="sum"><div><small>Income</small><b class="inc" id="ri"></b></div><div><small>Expense</small><b class="exp" id="re"></b></div><div><small>Balance</small><b id="rb"></b></div></div>
+  <div class="card"><h2 id="rt">Report</h2><div class="scroll" id="rep"></div></div>
+  <div class="card"><h2>Expense by category</h2><div id="bycat"></div></div>
+  <div class="card"><h2>Calendar</h2><div class="cal" id="cal"></div><div id="dayinfo" style="margin-top:12px"></div></div>
+</section>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const DEF={expense:['Food','Medical','Other'],income:['Salary','Other']};
+let S={tx:[],cats:JSON.parse(JSON.stringify(DEF))};
+try{const r=localStorage.getItem('hisab-v1');if(r){const p=JSON.parse(r);if(p&&p.tx&&p.cats)S=p}}catch(e){}
+function save(){try{localStorage.setItem('hisab-v1',JSON.stringify(S))}catch(e){}}
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fmt=n=>'₹'+Number(Math.round(n*100)/100).toLocaleString('en-IN');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let type='expense',view='d',selDay=null;
+const today=iso(new Date());
+$('#dt').value=today;$('#mon').value=today.slice(0,7);
+
+function sums(list){let i=0,e=0;list.forEach(t=>t.type==='income'?i+=t.amt:e+=t.amt);return{i,e}}
+function setSum(a,b,c,list){const s=sums(list);$(a).textContent=fmt(s.i);$(b).textContent=fmt(s.e);const bal=s.i-s.e;$(c).textContent=(bal<0?'−':'')+fmt(Math.abs(bal));$(c).className=bal<0?'exp':'inc'}
+
+function renderCats(){const sel=$('#cat'),cur=sel.value;sel.innerHTML=S.cats[type].map(c=>`<option>${esc(c)}</option>`).join('');if(S.cats[type].includes(cur))sel.value=cur}
+function setType(t){type=t;$('#ty-e').classList.toggle('on',t==='expense');$('#ty-i').classList.toggle('on',t==='income');renderCats()}
+$('#ty-e').onclick=()=>setType('expense');$('#ty-i').onclick=()=>setType('income');
+
+$('#addcat').onclick=()=>{const v=$('#ncat').value.trim();if(!v){msg('Type a category name first.');return}
+ if(S.cats[type].some(c=>c.toLowerCase()===v.toLowerCase())){msg('That category already exists.');return}
+ S.cats[type].push(v);save();renderCats();$('#cat').value=v;$('#ncat').value='';msg('Category “'+v+'” added.')};
+function msg(t){$('#msg').textContent=t}
+
+$('#save').onclick=()=>{const a=parseFloat($('#amt').value);if(!(a>0)){msg('Enter an amount greater than 0.');return}
+ if(!$('#dt').value){msg('Pick a date.');return}
+ S.tx.push({id:Date.now()+Math.random(),type,amt:a,cat:$('#cat').value,date:$('#dt').value,note:$('#note').value.trim()});
+ save();$('#amt').value='';$('#note').value='';msg('Saved.');renderAll()};
+
+function renderAdd(){setSum('#si','#se','#sb',S.tx);
+ const l=[...S.tx].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,15);
+ $('#recent').innerHTML=l.length?l.map(t=>`<div class="tx"><div class="m"><b>${esc(t.cat)}</b><small>${t.date}${t.note?' · '+esc(t.note):''}</small></div><b class="${t.type==='income'?'inc':'exp'}">${t.type==='income'?'+':'−'}${fmt(t.amt)}</b><button class="del" data-id="${t.id}" aria-label="Delete entry">✕</button></div>`).join(''):'<div class="empty">No entries yet. Add your first income or expense above.</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('.del');if(b){S.tx=S.tx.filter(t=>String(t.id)!==b.dataset.id);save();renderAll()}});
+
+function tab(n){$('#p1').hidden=n!==1;$('#p2').hidden=n!==2;$('#t1').classList.toggle('on',n===1);$('#t2').classList.toggle('on',n===2);renderAll()}
+$('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
+$('#v-d').onclick=()=>{view='d';$('#v-d').classList.add('on');$('#v-m').classList.remove('on');renderReport()};
+$('#v-m').onclick=()=>{view='m';$('#v-m').classList.add('on');$('#v-d').classList.remove('on');renderReport()};
+$('#mon').onchange=()=>{selDay=null;renderReport()};
+
+function renderReport(){
+ const ym=$('#mon').value||today.slice(0,7),[Y,M]=ym.split('-').map(Number);
+ const mtx=S.tx.filter(t=>t.date.startsWith(ym));
+ setSum('#ri','#re','#rb',mtx);
+ // day / month table
+ if(view==='d'){
+  $('#rt').textContent='Day-wise · '+MN[M-1]+' '+Y;
+  const days={};mtx.forEach(t=>{(days[t.date]=days[t.date]||{i:0,e:0})[t.type==='income'?'i':'e']+=t.amt});
+  const ks=Object.keys(days).sort();const mx=Math.max(1,...ks.map(k=>days[k].e));
+  $('#rep').innerHTML=ks.length?`<table><tr><th>Date</th><th>Income</th><th>Expense</th><th style="width:30%"></th></tr>${ks.map(k=>`<tr><td>${k.slice(8)} ${MN[M-1].slice(0,3)}</td><td class="inc">${days[k].i?fmt(days[k].i):'–'}</td><td class="exp">${days[k].e?fmt(days[k].e):'–'}</td><td><div class="bar" style="width:${days[k].e/mx*100}%"></div></td></tr>`).join('')}</table>`:'<div class="empty">No entries in this month.</div>';
+ }else{
+  $('#rt').textContent='Month-wise · '+Y;
+  const ms=Array.from({length:12},()=>({i:0,e:0}));
+  S.tx.filter(t=>t.date.startsWith(Y+'-')).forEach(t=>ms[+t.date.slice(5,7)-1][t.type==='income'?'i':'e']+=t.amt);
+  const mx=Math.max(1,...ms.map(m=>m.e));
+  $('#rep').innerHTML=`<table><tr><th>Month</th><th>Income</th><th>Expense</th><th style="width:30%"></th></tr>${ms.map((m,i)=>`<tr><td>${MN[i]}</td><td class="inc">${m.i?fmt(m.i):'–'}</td><td class="exp">${m.e?fmt(m.e):'–'}</td><td><div class="bar" style="width:${m.e/mx*100}%"></div></td></tr>`).join('')}</table>`;
+ }
+ // category
+ const cs={};mtx.filter(t=>t.type==='expense').forEach(t=>cs[t.cat]=(cs[t.cat]||0)+t.amt);
+ const ck=Object.keys(cs).sort((a,b)=>cs[b]-cs[a]),cm=Math.max(1,...ck.map(k=>cs[k]));
+ $('#bycat').innerHTML=ck.length?ck.map(k=>`<div class="cb"><span>${esc(k)}</span><span class="t"><div class="bar" style="width:${cs[k]/cm*100}%"></div></span><b class="exp">${fmt(cs[k])}</b></div>`).join(''):'<div class="empty">No expenses in this month.</div>';
+ // calendar
+ const first=new Date(Y,M-1,1).getDay(),dim=new Date(Y,M,0).getDate();
+ const dd={};mtx.forEach(t=>{(dd[t.date]=dd[t.date]||{i:0,e:0})[t.type==='income'?'i':'e']+=t.amt});
+ let h=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="h">${d}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<button class="d x" tabindex="-1" aria-hidden="true"></button>';
+ for(let d=1;d<=dim;d++){const k=ym+'-'+pad(d),v=dd[k];
+  h+=`<button class="d${k===today?' td':''}${k===selDay?' sel':''}" data-d="${k}"><b>${d}</b>${v&&v.i?`<span class="inc">+${short(v.i)}</span><br>`:''}${v&&v.e?`<span class="exp">−${short(v.e)}</span>`:''}</button>`}
+ $('#cal').innerHTML=h;
+ showDay();
+}
+function short(n){return n>=100000?(n/100000).toFixed(1).replace('.0','')+'L':n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':String(Math.round(n))}
+$('#cal').onclick=e=>{const b=e.target.closest('[data-d]');if(b){selDay=b.dataset.d;renderReport()}};
+function showDay(){const el=$('#dayinfo');if(!selDay){el.innerHTML='<div class="empty">Tap a date to see its entries.</div>';return}
+ const l=S.tx.filter(t=>t.date===selDay);const s=sums(l);
+ el.innerHTML=`<h2>${selDay}</h2>`+(l.length?l.map(t=>`<div class="tx"><div class="m"><b>${esc(t.cat)}</b><small>${esc(t.note||'')}</small></div><b class="${t.type==='income'?'inc':'exp'}">${t.type==='income'?'+':'−'}${fmt(t.amt)}</b></div>`).join('')+`<div class="tx"><div class="m"><b>Day total</b></div><b>Income <span class="inc">${fmt(s.i)}</span> · Expense <span class="exp">${fmt(s.e)}</span></b></div>`:'<div class="empty">No entries on this day.</div>')}
+
+function renderAll(){renderAdd();if(!$('#p2').hidden)renderReport()}
+renderCats();renderAll();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
